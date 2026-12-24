@@ -1,6 +1,6 @@
 # Budget
 
-A simple monthly budget app built with plain HTML, CSS and JavaScript. Amounts are in Rwandan francs (RWF).
+A simple monthly budget app built with plain HTML, CSS and JavaScript, with Firebase for sign-in and sync. Amounts are in Rwandan francs (RWF).
 
 ## Features
 
@@ -14,12 +14,29 @@ A simple monthly budget app built with plain HTML, CSS and JavaScript. Amounts a
 - **Start new month:** clears "This month" items and unticks recurring ones. Income stays.
 - **Export / import backup** as a JSON file.
 - **Calculator:** tap the floating button at the bottom right. Works with the keyboard on a laptop (Enter for =, Delete to clear).
-- Data saves automatically in your browser (`localStorage`).
+- **Sign in with Google.** Your budget is saved to your account (Firestore) and syncs across devices. Works offline and syncs when you're back online.
 - Mobile first and responsive.
 - **Light/dark toggle** in the top right. Starts from your device setting and remembers your choice.
 
-## Run it
+## Run it locally
 
-Open `index.html` in a browser. No install or build step.
+Firebase sign-in doesn't work from a `file://` page, so serve the folder:
 
-Data is saved per browser and per address, so the copy you open on your phone and the one on your laptop keep separate data. Use **Export backup** / **Import backup** to move it between them.
+```
+python -m http.server 5500 --bind 127.0.0.1
+```
+
+Then open http://localhost:5500 (use `localhost`, not `127.0.0.1`: only `localhost` is allowed for sign-in by default).
+
+## Logo and SEO
+
+- `icons/logo.svg` is the logo and favicon. The PNGs in `icons/` (home-screen icons and the 1200×630 link-preview image `og-image.png`) are made from it.
+- `index.html` has the page title, description, canonical URL, and Open Graph / Twitter tags for link previews. They point at the hosted address `https://budget-app-8acb8.web.app`; update them if that changes.
+- `manifest.webmanifest` lets you add the app to your phone's home screen. `robots.txt` allows search engines.
+
+## Firebase
+
+- Project: `budget-app-8acb8`. Config is in `firebase.js`; it isn't secret.
+- Each user's budget is one document at `budgets/{userId}`.
+- `firestore.rules` makes sure only the signed-in owner can read or write their budget. Deploy changes with `firebase deploy --only firestore:rules`, or paste the file into Firestore → Rules in the Firebase console.
+- `firebase.json` / `.firebaserc` are set up for Firebase Hosting: `firebase deploy --only hosting`.

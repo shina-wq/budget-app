@@ -1,4 +1,7 @@
-const STORAGE_KEY = "budget-app-v1";
+import { saveBudget, signInWithGoogle, signOutUser, watchAuth, watchBudget } from "./firebase.js";
+
+// Where budgets were saved before accounts existed; only read once, to move them to the account
+const LOCAL_STORAGE_KEY = "budget-app-v1";
 const LIST_LABELS = {
   incomes: "income",
   recurring: "recurring expense",
@@ -7,7 +10,9 @@ const LIST_LABELS = {
 
 const amountFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
-let state = loadState();
+let state = defaultState();
+let user = null;
+let stopWatchingBudget = null;
 
 // ---------- State ----------
 
@@ -32,26 +37,32 @@ function isValidState(data) {
   );
 }
 
-function loadState() {
+function loadLocalBudget() {
   try {
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return isValidState(data) ? data : defaultState();
+    const data = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY));
+    return isValidState(data) && data.incomes.length + data.recurring.length + data.monthly.length > 0
+      ? data
+      : null;
   } catch {
-    return defaultState();
+    return null;
   }
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  // Offline, this waits and syncs later; it only fails if the server refuses the write
+  saveBudget(user.uid, state).catch((error) => {
+    console.error(error);
+    alert("Couldn't save your changes. Please reload and try again.");
+  });
 }
 
-// Ask the browser to treat saved data as permanent, so it isn't cleared to free up space
+// Ask the browser to treat the device copy as permanent, so it isn't cleared to free up space
 navigator.storage?.persist?.();
 
 function update(changes) {
   changes();
-  saveState();
   render();
+  saveState();
 }
 
 // ---------- Helpers ----------
@@ -259,6 +270,73 @@ document.getElementById("import").addEventListener("change", async (event) => {
   }
 });
 
+// ---------- Account ----------
+
+const signInError = document.getElementById("sign-in-error");
+
+function showView(view) {
+  document.body.dataset.auth = view; // "loading", "signed-out" or "signed-in"
+}
+
+function handleBudget(data, fromCache) {
+  if (data === null) {
+    // The device copy may just not have synced yet; only the server can say there's no budget
+    if (fromCache) return;
+
+    // First sign-in on this account: offer to move a budget saved in this browser before accounts
+    const local = loadLocalBudget();
+    if (local && confirm("Upload the budget saved in this browser to your account?")) {
+      state = local;
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+    } else {
+      state = defaultState();
+    }
+    saveState();
+  } else if (isValidState(data)) {
+    state = data;
+  }
+  render();
+  showView("signed-in");
+}
+
+function handleBudgetError(error) {
+  console.error(error);
+  alert("Couldn't load your budget. Please check your connection and reload.");
+}
+
+watchAuth((signedInUser) => {
+  stopWatchingBudget?.();
+  stopWatchingBudget = null;
+  user = signedInUser;
+
+  if (!user) {
+    state = defaultState();
+    showView("signed-out");
+    return;
+  }
+
+  document.getElementById("user-email").textContent = user.email;
+  showView("loading");
+  stopWatchingBudget = watchBudget(user.uid, handleBudget, handleBudgetError);
+});
+
+document.getElementById("sign-in").addEventListener("click", async () => {
+  signInError.hidden = true;
+  try {
+    await signInWithGoogle();
+  } catch (error) {
+    if (error.code === "auth/popup-closed-by-user" || error.code === "auth/cancelled-popup-request") return;
+    console.error(error);
+    signInError.textContent =
+      error.code === "auth/popup-blocked"
+        ? "Your browser blocked the sign-in window. Allow pop-ups for this site and try again."
+        : "Sign-in didn't work. Please try again.";
+    signInError.hidden = false;
+  }
+});
+
+document.getElementById("sign-out").addEventListener("click", () => signOutUser());
+
 // ---------- Theme ----------
 
 const THEME_KEY = "budget-theme";
@@ -371,5 +449,3 @@ calcDialog.addEventListener("keydown", (event) => {
     if (event.target === sheet) sheet.close();
   })
 );
-
-render();
