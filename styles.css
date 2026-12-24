@@ -233,6 +233,10 @@ button, input { font: inherit; color: inherit; }
   font-size: 0.9rem;
 }
 
+/* Unplanned expenses get an amber badge so they stand out from income */
+.avatar.is-unplanned { background: #fef3c7; color: #b45309; }
+[data-theme="dark"] .avatar.is-unplanned { background: rgb(251 191 36 / 0.14); color: #fbbf24; }
+
 .check {
   appearance: none;
   width: 26px;
@@ -595,7 +599,7 @@ body[data-auth="signed-in"] .sign-in { display: none; }
 /* Larger screens */
 @media (min-width: 640px) {
   .app { padding-inline: 24px; }
-  .stats { grid-template-columns: repeat(4, 1fr); }
+  .stats { grid-template-columns: repeat(3, 1fr); }
   .tools { grid-template-columns: repeat(3, auto); justify-content: start; }
 
   dialog {

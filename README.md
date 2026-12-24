@@ -6,12 +6,13 @@ A simple monthly budget app built with plain HTML, CSS and JavaScript, with Fire
 
 - **Income:** salary and any other sources. Add, edit and delete.
 - **Planned expenses** in two groups: **Recurring** and **This month**. Add, edit, delete, and tick items off when paid.
+- **Unplanned expenses:** spending you didn't plan for. Counted as spent straight away (no tick needed).
 - **Summary:**
-  - **Remaining:** income minus the expenses you've ticked off.
-  - **After all planned expenses:** income minus every planned expense.
-  - Income, planned, paid so far, still to pay, and a progress bar.
-  - Turns red with a warning when planned expenses are more than income.
-- **Start new month:** clears "This month" items and unticks recurring ones. Income stays.
+  - **Remaining:** income minus what you've spent (ticked-off planned expenses plus unplanned ones).
+  - **After all expenses:** income minus every planned and unplanned expense.
+  - Income, planned, paid so far, still to pay, unplanned, total spent, and a progress bar for planned expenses.
+  - Turns red with a warning when expenses are more than income.
+- **Start new month:** clears "This month" and "Unplanned" items and unticks recurring ones. Income stays.
 - **Export / import backup** as a JSON file.
 - **Calculator:** tap the floating button at the bottom right. Works with the keyboard on a laptop (Enter for =, Delete to clear).
 - **Sign in with Google.** Your budget is saved to your account (Firestore) and syncs across devices. Works offline and syncs when you're back online.

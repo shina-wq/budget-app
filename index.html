@@ -81,7 +81,7 @@
     <aside class="summary" id="summary">
       <p class="summary-label">Remaining</p>
       <p class="summary-value" id="remaining"></p>
-      <p class="summary-sub">After all planned expenses <strong id="after-planned"></strong></p>
+      <p class="summary-sub">After all expenses <strong id="after-planned"></strong></p>
 
       <div class="progress-row">
         <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
@@ -93,8 +93,10 @@
         <div><dt>Planned</dt><dd id="total-planned"></dd></div>
         <div><dt>Paid so far</dt><dd id="total-paid"></dd></div>
         <div><dt>Still to pay</dt><dd id="total-unpaid"></dd></div>
+        <div><dt>Unplanned</dt><dd id="total-unplanned"></dd></div>
+        <div><dt>Total spent</dt><dd id="total-spent"></dd></div>
       </dl>
-      <p class="warning" id="warning" hidden>Your planned expenses are more than your income.</p>
+      <p class="warning" id="warning" hidden>Your expenses are more than your income.</p>
     </aside>
 
     <main class="lists">
@@ -127,6 +129,17 @@
             <p class="card-total" data-total></p>
           </div>
           <button class="add-btn" type="button" data-add aria-label="Add expense for this month">+</button>
+        </div>
+        <ul class="items" data-items></ul>
+      </section>
+
+      <section class="card" data-list="unplanned" data-empty="Spent on something you didn't plan? Add it here.">
+        <div class="card-header">
+          <div>
+            <h2>Unplanned <span class="count" data-count></span></h2>
+            <p class="card-total" data-total></p>
+          </div>
+          <button class="add-btn" type="button" data-add aria-label="Add unplanned expense">+</button>
         </div>
         <ul class="items" data-items></ul>
       </section>

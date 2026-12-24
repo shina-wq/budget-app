@@ -6,7 +6,10 @@ const LIST_LABELS = {
   incomes: "income",
   recurring: "recurring expense",
   monthly: "expense for this month",
+  unplanned: "unplanned expense",
 };
+// Planned expense lists, whose items can be ticked off as paid
+const PLANNED_LISTS = ["recurring", "monthly"];
 
 const amountFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
@@ -21,7 +24,7 @@ function currentMonthKey(date = new Date()) {
 }
 
 function defaultState() {
-  return { month: currentMonthKey(), incomes: [], recurring: [], monthly: [] };
+  return { month: currentMonthKey(), incomes: [], recurring: [], monthly: [], unplanned: [] };
 }
 
 function isValidState(data) {
@@ -33,15 +36,21 @@ function isValidState(data) {
     typeof data.month === "string" &&
     isItemList(data.incomes) &&
     isItemList(data.recurring) &&
-    isItemList(data.monthly)
+    isItemList(data.monthly) &&
+    isItemList(data.unplanned ?? []) // budgets saved before unplanned expenses existed don't have it
   );
+}
+
+// Fills in lists added in later versions, so older budgets and backups still load
+function withAllLists(data) {
+  return { ...data, unplanned: data.unplanned ?? [] };
 }
 
 function loadLocalBudget() {
   try {
     const data = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY));
     return isValidState(data) && data.incomes.length + data.recurring.length + data.monthly.length > 0
-      ? data
+      ? withAllLists(data)
       : null;
   } catch {
     return null;
@@ -102,7 +111,7 @@ function renderList(listName) {
   if (items.length === 0) {
     const empty = document.createElement("li");
     empty.className = "empty";
-    empty.textContent = "Nothing here yet. Tap + to add one.";
+    empty.textContent = section.dataset.empty ?? "Nothing here yet. Tap + to add one.";
     ul.append(empty);
     return;
   }
@@ -117,9 +126,10 @@ function renderList(listName) {
     li.querySelector(".item-amount").textContent = formatRWF(item.amount);
     li.querySelector("[data-edit]").setAttribute("aria-label", `Edit ${item.name}`);
 
-    if (listName === "incomes") {
+    if (!PLANNED_LISTS.includes(listName)) {
       checkbox.remove();
       avatar.textContent = item.name.charAt(0).toUpperCase();
+      avatar.classList.toggle("is-unplanned", listName === "unplanned");
     } else {
       avatar.remove();
       checkbox.checked = item.paid;
@@ -131,12 +141,14 @@ function renderList(listName) {
 }
 
 function renderSummary() {
-  const expenses = [...state.recurring, ...state.monthly];
+  const plannedItems = [...state.recurring, ...state.monthly];
   const income = sum(state.incomes);
-  const planned = sum(expenses);
-  const paid = sum(expenses.filter((item) => item.paid));
-  const remaining = income - paid;
-  const afterPlanned = income - planned;
+  const planned = sum(plannedItems);
+  const paid = sum(plannedItems.filter((item) => item.paid));
+  const unplanned = sum(state.unplanned);
+  const spent = paid + unplanned;
+  const remaining = income - spent;
+  const afterPlanned = income - planned - unplanned;
 
   document.getElementById("month-label").textContent = monthLabel(state.month);
   document.getElementById("remaining").textContent = formatRWF(remaining);
@@ -145,6 +157,8 @@ function renderSummary() {
   document.getElementById("total-planned").textContent = formatRWF(planned);
   document.getElementById("total-paid").textContent = formatRWF(paid);
   document.getElementById("total-unpaid").textContent = formatRWF(planned - paid);
+  document.getElementById("total-unplanned").textContent = formatRWF(unplanned);
+  document.getElementById("total-spent").textContent = formatRWF(spent);
   const percentPaid = planned ? Math.round((paid / planned) * 100) : 0;
   document.getElementById("progress-bar").style.width = `${percentPaid}%`;
   document.getElementById("progress-text").textContent = `${percentPaid}% paid`;
@@ -188,7 +202,7 @@ form.addEventListener("submit", () => {
       Object.assign(state[listName].find((item) => item.id === id), { name, amount });
     } else {
       const item = { id: crypto.randomUUID(), name, amount };
-      if (listName !== "incomes") item.paid = false;
+      if (PLANNED_LISTS.includes(listName)) item.paid = false;
       state[listName].push(item);
     }
   });
@@ -235,12 +249,13 @@ document.getElementById("new-month").addEventListener("click", () => {
   const next = nextMonthKey(state.month);
   const message =
     `Start ${monthLabel(next)}?\n\n` +
-    "This removes all \"This month\" items and unticks recurring expenses. Income stays the same.";
+    "This removes all \"This month\" and \"Unplanned\" items and unticks recurring expenses. Income stays the same.";
   if (!confirm(message)) return;
 
   update(() => {
     state.month = next;
     state.monthly = [];
+    state.unplanned = [];
     state.recurring.forEach((item) => (item.paid = false));
   });
 });
@@ -263,7 +278,7 @@ document.getElementById("import").addEventListener("change", async (event) => {
     const data = JSON.parse(await file.text());
     if (!isValidState(data)) throw new Error("Invalid backup");
     if (confirm("Replace your current budget with this backup?")) {
-      update(() => (state = data));
+      update(() => (state = withAllLists(data)));
     }
   } catch {
     alert("That file isn't a valid budget backup.");
@@ -293,7 +308,7 @@ function handleBudget(data, fromCache) {
     }
     saveState();
   } else if (isValidState(data)) {
-    state = data;
+    state = withAllLists(data);
   }
   render();
   showView("signed-in");
