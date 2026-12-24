@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>Budget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Set the theme before the page paints so it doesn't flash the wrong colours
+    document.documentElement.dataset.theme =
+      localStorage.getItem("budget-theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div>
+        <p class="month" id="month-label"></p>
+        <h1>Budget</h1>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+      </button>
+    </header>
+
+    <aside class="summary" id="summary">
+      <p class="summary-label">Remaining</p>
+      <p class="summary-value" id="remaining"></p>
+      <p class="summary-sub">After all planned expenses <strong id="after-planned"></strong></p>
+
+      <div class="progress-row">
+        <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+        <span class="progress-text" id="progress-text"></span>
+      </div>
+
+      <dl class="stats">
+        <div><dt>Income</dt><dd id="total-income"></dd></div>
+        <div><dt>Planned</dt><dd id="total-planned"></dd></div>
+        <div><dt>Paid so far</dt><dd id="total-paid"></dd></div>
+        <div><dt>Still to pay</dt><dd id="total-unpaid"></dd></div>
+      </dl>
+      <p class="warning" id="warning" hidden>Your planned expenses are more than your income.</p>
+    </aside>
+
+    <main class="lists">
+      <section class="card" data-list="incomes">
+        <div class="card-header">
+          <div>
+            <h2>Income <span class="count" data-count></span></h2>
+            <p class="card-total" data-total></p>
+          </div>
+          <button class="add-btn" type="button" data-add aria-label="Add income">+</button>
+        </div>
+        <ul class="items" data-items></ul>
+      </section>
+
+      <section class="card" data-list="recurring">
+        <div class="card-header">
+          <div>
+            <h2>Recurring <span class="count" data-count></span></h2>
+            <p class="card-total" data-total></p>
+          </div>
+          <button class="add-btn" type="button" data-add aria-label="Add recurring expense">+</button>
+        </div>
+        <ul class="items" data-items></ul>
+      </section>
+
+      <section class="card" data-list="monthly">
+        <div class="card-header">
+          <div>
+            <h2>This month <span class="count" data-count></span></h2>
+            <p class="card-total" data-total></p>
+          </div>
+          <button class="add-btn" type="button" data-add aria-label="Add expense for this month">+</button>
+        </div>
+        <ul class="items" data-items></ul>
+      </section>
+
+      <section class="tools">
+        <button type="button" class="btn" id="new-month">Start new month</button>
+        <button type="button" class="btn btn-ghost" id="export">Export backup</button>
+        <label class="btn btn-ghost">
+          Import backup
+          <input type="file" id="import" accept="application/json" hidden>
+        </label>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="item-dialog">
+    <form method="dialog" id="item-form">
+      <h3 id="dialog-title"></h3>
+      <label>
+        Name
+        <input type="text" name="name" required maxlength="60" autocomplete="off" placeholder="e.g. Rent">
+      </label>
+      <label>
+        Amount (RWF)
+        <input type="number" name="amount" required min="0" step="1" inputmode="numeric" placeholder="0">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-danger" id="dialog-delete">Delete</button>
+        <button type="button" class="btn btn-ghost" id="dialog-cancel">Cancel</button>
+        <button type="submit" class="btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <button type="button" class="fab" id="calc-open" aria-label="Open calculator">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h.01M12 18h.01"/></g></svg>
+  </button>
+
+  <dialog id="calc-dialog" class="calc" aria-label="Calculator">
+    <div class="calc-display">
+      <p class="calc-expr" id="calc-expr"></p>
+      <p class="calc-result" id="calc-result">0</p>
+    </div>
+    <div class="calc-keys" id="calc-keys">
+      <button type="button" data-key="C" class="key-fn">C</button>
+      <button type="button" data-key="Backspace" class="key-fn" aria-label="Delete">⌫</button>
+      <button type="button" data-key="/" class="key-op" aria-label="Divide">÷</button>
+      <button type="button" data-key="*" class="key-op" aria-label="Multiply">×</button>
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" data-key="-" class="key-op" aria-label="Minus">−</button>
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="+" class="key-op" aria-label="Plus">+</button>
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="=" class="key-equals" aria-label="Equals">=</button>
+      <button type="button" data-key="0" class="key-zero">0</button>
+      <button type="button" data-key=".">.</button>
+    </div>
+  </dialog>
+
+  <template id="item-template">
+    <li class="item">
+      <input type="checkbox" class="check" data-paid>
+      <span class="avatar" aria-hidden="true"></span>
+      <button type="button" class="item-body" data-edit>
+        <span class="item-name"></span>
+        <span class="item-amount"></span>
+        <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
