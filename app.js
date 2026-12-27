@@ -141,29 +141,34 @@ function renderList(listName) {
 }
 
 function renderSummary() {
-  const plannedItems = [...state.recurring, ...state.monthly];
+  const bills = [...state.recurring, ...state.monthly]; // planned expenses
   const income = sum(state.incomes);
-  const planned = sum(plannedItems);
-  const paid = sum(plannedItems.filter((item) => item.paid));
+  const billsTotal = sum(bills);
+  const billsPaid = sum(bills.filter((item) => item.paid));
+  const billsToGo = billsTotal - billsPaid;
   const unplanned = sum(state.unplanned);
-  const spent = paid + unplanned;
-  const remaining = income - spent;
-  const afterPlanned = income - planned - unplanned;
+  const spent = billsPaid + unplanned;
+  const leftNow = income - spent;
+  const afterBills = income - billsTotal - unplanned;
+  const setText = (id, text) => (document.getElementById(id).textContent = text);
 
-  document.getElementById("month-label").textContent = monthLabel(state.month);
-  document.getElementById("remaining").textContent = formatRWF(remaining);
-  document.getElementById("after-planned").textContent = formatRWF(afterPlanned);
-  document.getElementById("total-income").textContent = formatRWF(income);
-  document.getElementById("total-planned").textContent = formatRWF(planned);
-  document.getElementById("total-paid").textContent = formatRWF(paid);
-  document.getElementById("total-unpaid").textContent = formatRWF(planned - paid);
-  document.getElementById("total-unplanned").textContent = formatRWF(unplanned);
-  document.getElementById("total-spent").textContent = formatRWF(spent);
-  const percentPaid = planned ? Math.round((paid / planned) * 100) : 0;
-  document.getElementById("progress-bar").style.width = `${percentPaid}%`;
-  document.getElementById("progress-text").textContent = `${percentPaid}% paid`;
+  setText("month-label", monthLabel(state.month));
+  setText("left-now", formatRWF(leftNow));
+  setText("after-bills", formatRWF(afterBills));
 
-  const overBudget = afterPlanned < 0;
+  setText("bills-paid", formatRWF(billsPaid));
+  setText("bills-total", amountFormat.format(billsTotal));
+  setText(
+    "bills-left",
+    billsTotal === 0 ? "No bills added yet" : billsToGo > 0 ? `${formatRWF(billsToGo)} to go` : "All bills paid"
+  );
+  document.getElementById("progress-bar").style.width = billsTotal ? `${(billsPaid / billsTotal) * 100}%` : "0";
+
+  setText("total-income", formatRWF(income));
+  setText("total-spent", formatRWF(spent));
+  setText("spent-note", unplanned > 0 ? `incl. ${amountFormat.format(unplanned)} unplanned` : "");
+
+  const overBudget = afterBills < 0;
   document.getElementById("summary").classList.toggle("is-negative", overBudget);
   document.getElementById("warning").hidden = !overBudget;
 }

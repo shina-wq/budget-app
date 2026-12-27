@@ -47,7 +47,7 @@
 
       <!-- Decorative preview of the app -->
       <div class="preview" aria-hidden="true">
-        <p class="preview-label">Remaining</p>
+        <p class="preview-label">Money left now</p>
         <p class="preview-value">RWF 670,000</p>
         <div class="preview-bar"><span></span></div>
         <div class="preview-row is-paid"><span class="preview-check"></span>Rent<b>RWF 300,000</b></div>
@@ -79,22 +79,26 @@
     </header>
 
     <aside class="summary" id="summary">
-      <p class="summary-label">Remaining</p>
-      <p class="summary-value" id="remaining"></p>
-      <p class="summary-sub">After all expenses <strong id="after-planned"></strong></p>
+      <p class="summary-label">Money left now</p>
+      <p class="summary-value" id="left-now"></p>
+      <p class="summary-sub">After all bills are paid: <strong id="after-bills"></strong></p>
 
-      <div class="progress-row">
+      <div class="bills">
+        <p class="bills-head">
+          <span>Bills paid</span>
+          <span><strong id="bills-paid"></strong> of <span id="bills-total"></span></span>
+        </p>
         <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
-        <span class="progress-text" id="progress-text"></span>
+        <p class="bills-left" id="bills-left"></p>
       </div>
 
       <dl class="stats">
         <div><dt>Income</dt><dd id="total-income"></dd></div>
-        <div><dt>Planned</dt><dd id="total-planned"></dd></div>
-        <div><dt>Paid so far</dt><dd id="total-paid"></dd></div>
-        <div><dt>Still to pay</dt><dd id="total-unpaid"></dd></div>
-        <div><dt>Unplanned</dt><dd id="total-unplanned"></dd></div>
-        <div><dt>Total spent</dt><dd id="total-spent"></dd></div>
+        <div>
+          <dt>Spent</dt>
+          <dd id="total-spent"></dd>
+          <dd class="stat-note" id="spent-note"></dd>
+        </div>
       </dl>
       <p class="warning" id="warning" hidden>Your expenses are more than your income.</p>
     </aside>

@@ -8,9 +8,10 @@ A simple monthly budget app built with plain HTML, CSS and JavaScript, with Fire
 - **Planned expenses** in two groups: **Recurring** and **This month**. Add, edit, delete, and tick items off when paid.
 - **Unplanned expenses:** spending you didn't plan for. Counted as spent straight away (no tick needed).
 - **Summary:**
-  - **Remaining:** income minus what you've spent (ticked-off planned expenses plus unplanned ones).
-  - **After all expenses:** income minus every planned and unplanned expense.
-  - Income, planned, paid so far, still to pay, unplanned, total spent, and a progress bar for planned expenses.
+  - **Money left now:** income minus what you've spent (ticked-off bills plus unplanned spending).
+  - **After all bills are paid:** income minus every bill and unplanned expense.
+  - **Bills paid:** how much of your planned expenses you've paid, with a progress bar and what's still to go.
+  - **Income** and **Spent** (with how much of it was unplanned).
   - Turns red with a warning when expenses are more than income.
 - **Start new month:** clears "This month" and "Unplanned" items and unticks recurring ones. Income stays.
 - **Export / import backup** as a JSON file.
