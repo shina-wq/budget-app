@@ -1,0 +1,62 @@
+/* Floating calculator button */
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 18px;
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+  box-shadow: 0 12px 28px -8px rgb(10 15 26 / 0.5);
+  transition: transform 0.15s ease;
+}
+.fab:hover { transform: translateY(-2px); }
+.fab:active { transform: scale(0.94); }
+
+/* Calculator */
+.calc-display {
+  text-align: right;
+  padding: 8px 4px 16px;
+  min-height: 88px;
+}
+.calc-expr {
+  min-height: 1.4em;
+  color: var(--muted);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.calc-result {
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 56px;
+  gap: 8px;
+}
+.calc-keys button {
+  border: none;
+  border-radius: 16px;
+  background: var(--surface-2);
+  font-size: 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+.calc-keys button:hover { filter: brightness(0.97); }
+.calc-keys button:active { transform: scale(0.94); }
+.calc-keys .key-fn { color: var(--muted); }
+.calc-keys .key-op { background: var(--accent-soft); color: var(--accent-strong); font-size: 1.4rem; }
+.calc-keys .key-equals { grid-row: span 2; background: var(--accent); color: var(--on-accent); font-size: 1.5rem; }
+.calc-keys .key-zero { grid-column: span 2; }

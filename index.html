@@ -28,7 +28,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/sign-in.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/calculator.css">
   <script>
     // Set the theme before the page paints so it doesn't flash the wrong colours
     document.documentElement.dataset.theme =
@@ -81,7 +84,6 @@
     <aside class="summary" id="summary">
       <p class="summary-label">Money left now</p>
       <p class="summary-value" id="left-now"></p>
-      <p class="summary-sub">After all bills are paid: <strong id="after-bills"></strong></p>
 
       <div class="bills">
         <p class="bills-head">
@@ -183,6 +185,22 @@
     </form>
   </dialog>
 
+  <dialog id="pay-dialog">
+    <form method="dialog" id="pay-form">
+      <h3 id="pay-title"></h3>
+      <p class="pay-status" id="pay-status"></p>
+      <label>
+        Amount paid now (RWF)
+        <input type="number" name="amount" required min="1" step="1" inputmode="numeric">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-danger" id="pay-reset">Reset</button>
+        <button type="button" class="btn btn-ghost" id="pay-cancel">Cancel</button>
+        <button type="submit" class="btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
   <button type="button" class="fab" id="calc-open" aria-label="Open calculator">
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h.01M12 18h.01"/></g></svg>
   </button>
@@ -219,13 +237,19 @@
       <input type="checkbox" class="check" data-paid>
       <span class="avatar" aria-hidden="true"></span>
       <button type="button" class="item-body" data-edit>
-        <span class="item-name"></span>
+        <span class="item-text">
+          <span class="item-name"></span>
+          <span class="item-progress" hidden>
+            <span class="item-note"></span>
+            <span class="item-bar"><span></span></span>
+          </span>
+        </span>
         <span class="item-amount"></span>
         <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg>
       </button>
     </li>
   </template>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
